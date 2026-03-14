@@ -1,0 +1,6 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    "**/site/latest.json"
+  ],
+  "liveServer.settings.fullReload": false
+}

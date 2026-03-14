@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instant Cash - Lottery Numbers</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ic-app">
+
+  <!-- ── FLOATING MENU BUTTON ── -->
+  <div class="ic-menu-wrap">
+    <button class="ic-menu-btn" id="menuButton" aria-label="Menu">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="22" height="22">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <div class="ic-dropdown" id="dropdownMenu" style="display:none;">
+      <h3 class="ic-drop-title">Enter Today's Numbers</h3>
+
+      <div class="ic-field">
+        <label>Draw Time</label>
+        <select id="selectedTime" class="ic-select">
+          <option value="">Choose a time…</option>
+        </select>
+      </div>
+      <div class="ic-field"><label>Pick 2</label><input type="text" id="pick2Input" placeholder="12" class="ic-input" maxlength="2"></div>
+      <div class="ic-field"><label>Pick 3</label><input type="text" id="pick3Input" placeholder="123" class="ic-input" maxlength="3"></div>
+      <div class="ic-field"><label>Pick 4</label><input type="text" id="pick4Input" placeholder="1234" class="ic-input" maxlength="4"></div>
+      <div class="ic-field"><label>Pick 5</label><input type="text" id="pick5Input" placeholder="12345" class="ic-input" maxlength="5"></div>
+
+      <div class="ic-drop-btns">
+        <button id="addNumbersBtn"     class="ic-btn ic-btn--gold">✚ Add Numbers</button>
+        <button id="yesterdayBtn"      class="ic-btn ic-btn--red">Yesterday Numbers</button>
+        <button id="resetBtn"          class="ic-btn ic-btn--ghost">Reset All</button>
+        <button id="cancelBtn"         class="ic-btn ic-btn--dim">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CENTRED HEADER (logo + clock) ── -->
+  <header class="ic-header">
+    <img src="instant-cash-logo.png" alt="Instant Cash" class="ic-logo" onerror="this.style.display='none'">
+    <div class="ic-brand">INSTANT CASH</div>
+    <div class="ic-site">instantcash.bet · watch live from your phone</div>
+
+    <div class="ic-countdown-wrap">
+      <div class="ic-cdown-label">🔥 NEXT DRAWING</div>
+      <div class="ic-countdown" id="countdown">
+        <div class="ic-tu"><span class="ic-tv" id="hours">00</span><span class="ic-tl">H</span></div>
+        <div class="ic-tu"><span class="ic-tv" id="minutes">00</span><span class="ic-tl">M</span></div>
+        <div class="ic-tu"><span class="ic-tv" id="seconds">00</span><span class="ic-tl">S</span></div>
+      </div>
+    </div>
+
+    <div class="ic-time" id="currentTime"></div>
+  </header>
+
+  <!-- ── U-SHAPE GRID ── -->
+  <main class="ic-grid" id="numbersGrid"></main>
+
+  <!-- ── EMPTY STATE ── -->
+  <div class="ic-empty" id="emptyState">
+    <h2>Welcome to Instant Cash</h2>
+    <p>Use the ☰ menu to add your numbers</p>
+  </div>
+
+  <!-- ── YESTERDAY POPUP ── -->
+  <div class="ic-overlay" id="yesterdayOverlay" style="display:none;">
+    <div class="ic-popup">
+      <h2>Yesterday's Numbers</h2>
+      <p>4:30 PM – 10:00 PM</p>
+      <div id="yesterdayContent"></div>
+      <div class="ic-pop-btns">
+        <button id="addYesterdayBtn"    class="ic-btn ic-btn--gold">Add</button>
+        <button id="cancelYesterdayBtn" class="ic-btn ic-btn--dim">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESET DIALOG ── -->
+  <div class="ic-overlay" id="resetOverlay" style="display:none;">
+    <div class="ic-popup ic-popup--sm">
+      <h3>Reset all boxes?</h3>
+      <div class="ic-pop-btns">
+        <button id="confirmResetBtn" class="ic-btn ic-btn--red">Yes, reset</button>
+        <button id="cancelResetBtn"  class="ic-btn ic-btn--dim">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden results block (required by bot fetch logic) -->
+  <div id="results" style="display:none;">
+    <span id="status"></span><span id="captured_at"></span>
+    <span id="pick2"></span><span id="pick3"></span>
+    <span id="pick4"></span><span id="pick5"></span>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

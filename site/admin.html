@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Instant Cash • Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{
+    --bg:#0a0f1e; --panel:#0f1630; --muted:#7b86a3; --ok:#19ff90; --warn:#ffd319; --bad:#ff3864; --neon:#4d7bff;
+    --ball:#11182f; --ball-glow:#1a2a6f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1200px 800px at 20% -10%, #10204f 0%, #0a0f1e 40%, #070b16 100%);
+    color:#eaf0ff; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Geist",sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  .app{max-width:1200px; margin:24px auto; padding:0 16px}
+  .hdr{display:flex; gap:16px; align-items:center; justify-content:space-between; margin-bottom:16px}
+  .title{
+    font-weight:800; font-size:24px; letter-spacing:.5px;
+    text-shadow:0 0 10px rgba(77,123,255,.6), 0 0 20px rgba(77,123,255,.35);
+  }
+  .controls{display:flex; gap:10px; align-items:center; color:var(--muted)}
+  .btn{
+    background:linear-gradient(180deg,#1b2552,#121b3a); border:1px solid #32407b; color:#eaf0ff;
+    padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600;
+    box-shadow:0 0 0 0 rgba(77,123,255,.0), inset 0 0 12px rgba(77,123,255,.12);
+    transition:transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .btn:hover{transform:translateY(-1px); box-shadow:0 0 16px rgba(77,123,255,.35), inset 0 0 18px rgba(77,123,255,.18)}
+  .btn.alt{border-color:#2d6a50; background:linear-gradient(180deg,#1a4033,#122b24)}
+  .toggle{display:flex; align-items:center; gap:8px}
+  .toggle input{accent-color:#4d7bff; width:18px; height:18px}
+  .grid{
+    display:grid; grid-template-columns: 1.1fr .9fr; gap:16px;
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(19,27,55,.95), rgba(12,18,38,.95));
+    border:1px solid rgba(90,110,180,.35);
+    border-radius:14px; padding:16px;
+    box-shadow:0 0 24px rgba(77,123,255,.12), inset 0 0 20px rgba(77,123,255,.06);
+  }
+  .card h3{margin:0 0 12px 0; font-size:15px; color:#baceff; letter-spacing:.3px}
+  .flex{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+
+  /* Last result strip */
+  .last{
+    display:grid; grid-template-columns: 1fr auto; gap:12px; align-items:center;
+    border-radius:12px; padding:12px; background:linear-gradient(90deg, rgba(24,36,86,.65), rgba(14,22,49,.65));
+    border:1px solid rgba(77,123,255,.35);
+  }
+  .kv{display:grid; grid-template-columns:120px 1fr; gap:8px; color:#c9d6ff}
+  .kv div.label{color:var(--muted)}
+  .status{font-weight:800; font-size:13px; padding:4px 8px; border-radius:999px;}
+  .status.ok{color:#031; background:linear-gradient(180deg,#22ffb0,#14d482)}
+  .status.pending{color:#331; background:linear-gradient(180deg,#ffe07a,#ffc14d)}
+  .status.err{color:#311; background:linear-gradient(180deg,#ff7a9b,#ff4d73)}
+
+  /* Balls row */
+  .balls{display:flex; gap:14px; align-items:center}
+  .ball{
+    width:56px; height:56px; border-radius:50%;
+    background: radial-gradient(60% 60% at 35% 30%, #2a3f8f 0%, var(--ball) 55%, #0b1229 100%);
+    box-shadow:
+      0 0 24px rgba(77,123,255,.45),
+      inset 0 0 26px rgba(77,123,255,.25),
+      0 0 80px rgba(77,123,255,.20);
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(120,160,255,.45);
+    position:relative;
+  }
+  .ball::after{
+    content:""; position:absolute; top:10px; left:12px; width:18px; height:10px; border-radius:50%;
+    background:radial-gradient(70% 90% at 50% 50%, rgba(255,255,255,.85), rgba(255,255,255,0));
+    filter:blur(.5px); opacity:.9;
+  }
+  .ball span{font-size:24px; font-weight:900; text-shadow:0 0 12px rgba(255,255,255,.35)}
+  .rowlabel{min-width:60px; font-size:12px; color:#b0bdf3; letter-spacing:.5px}
+
+  /* History table */
+  .table{width:100%; border-collapse:separate; border-spacing:0 8px}
+  .table th, .table td{padding:10px 12px; text-align:left}
+  .table th{font-size:12px; color:#aab7e8; font-weight:700}
+  .tr{
+    background:linear-gradient(180deg, rgba(16,23,48,.85), rgba(12,18,38,.85));
+    border:1px solid rgba(90,110,180,.35); border-radius:10px;
+  }
+  .tr td:first-child{border-top-left-radius:10px; border-bottom-left-radius:10px}
+  .tr td:last-child{border-top-right-radius:10px; border-bottom-right-radius:10px}
+  .chip{padding:2px 8px; border-radius:999px; font-weight:700; font-size:12px}
+  .chip.final{background:linear-gradient(180deg,#1bffc6,#11d49c); color:#052}
+  .chip.pending{background:linear-gradient(180deg,#ffe07a,#ffc14d); color:#532}
+  .muted{color:var(--muted)}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Geist Mono", monospace}
+
+  /* Log panel */
+  .logwrap{height:360px; overflow:auto; background:rgba(10,14,28,.6); border:1px solid rgba(90,110,180,.35); border-radius:10px; padding:10px}
+  .logline{font-size:12px; color:#cdd8ff; white-space:pre-wrap; line-height:1.35}
+  .logline .ts{color:#8aa0ff}
+  .logline .ok{color:#19ff90}
+  .logline .warn{color:#ffd319}
+  .logline .err{color:#ff3864}
+  .sep{height:1px; background:linear-gradient(90deg, rgba(77,123,255,.0), rgba(77,123,255,.35), rgba(77,123,255,.0)); margin:12px 0}
+
+  /* Small */
+  @media (max-width: 980px){
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="title">ADMIN • Instant Cash</div>
+    <div class="controls">
+      <label class="toggle"><input type="checkbox" id="autoref" checked> Auto-refresh</label>
+      <select id="range" class="btn">
+        <option value="today">Hoy</option>
+        <option value="all">Todo (archivo completo)</option>
+      </select>
+      <button class="btn" id="reloadBtn">Reload</button>
+      <button class="btn alt" id="scrollEndBtn">Scroll log al final</button>
+    </div>
+  </div>
+
+  <!-- Last result + balls -->
+  <div class="card">
+    <h3>Último resultado</h3>
+    <div class="last">
+      <div class="kv">
+        <div class="label">draw_id</div><div id="kv_draw" class="mono muted">—</div>
+        <div class="label">captured_at</div><div id="kv_cap" class="mono muted">—</div>
+        <div class="label">status</div><div id="kv_status"><span class="status pending">pending</span></div>
+      </div>
+      <div class="flex">
+        <div class="rowlabel">P2</div>
+        <div class="balls" id="balls_p2"></div>
+        <div class="rowlabel">P3</div>
+        <div class="balls" id="balls_p3"></div>
+        <div class="rowlabel">P4</div>
+        <div class="balls" id="balls_p4"></div>
+        <div class="rowlabel">P5</div>
+        <div class="balls" id="balls_p5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h3>Historial del día</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Pick 2</th>
+            <th>Pick 3</th>
+            <th>Pick 4</th>
+            <th>Pick 5</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Logs (scheduler + OCR)</h3>
+      <div class="logwrap" id="logwrap"></div>
+      <div class="sep"></div>
+      <div class="muted" style="font-size:12px">Origen: <span class="mono">../schedule.log</span> • JSON: <span class="mono">../latest.json</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const JSON_URL = '../latest.json';
+const LOG_URL  = '../schedule.log';
+const tbody = document.getElementById('tbody');
+const logwrap = document.getElementById('logwrap');
+const autoref = document.getElementById('autoref');
+const rangeSel = document.getElementById('range');
+
+function fmtBalls(containerId, value){
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  if (!value) return;
+  for (const ch of String(value)) {
+    const b = document.createElement('div');
+    b.className = 'ball';
+    const s = document.createElement('span');
+    s.textContent = ch;
+    b.appendChild(s);
+    el.appendChild(b);
+  }
+}
+function setStatusChip(status){
+  const holder = document.getElementById('kv_status');
+  holder.innerHTML = '';
+  const s = document.createElement('span');
+  s.className = 'status ' + (status==='final' ? 'ok' : status==='pending' ? 'pending' : 'err');
+  s.textContent = status || 'unknown';
+  holder.appendChild(s);
+}
+function asLocalTime(s){
+  if(!s) return '—';
+  const dt = new Date(s);
+  if (isNaN(dt)) return s;
+  return dt.toLocaleString();
+}
+function isTodayISO(iso){
+  try{
+    const d = new Date(iso);
+    const now = new Date();
+    return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+  }catch(e){return false}
+}
+function validLength(v, n){ return typeof v==='string' && v.replace(/\D/g,'').length===n }
+
+async function fetchJSON(){
+  const res = await fetch(JSON_URL + '?nocache=' + Date.now(), {cache:'no-store'});
+  return await res.json();
+}
+async function fetchLog(){
+  try{
+    const res = await fetch(LOG_URL + '?nocache=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) return '';
+    return await res.text();
+  }catch(e){ return '' }
+}
+function renderHistory(arr){
+  tbody.innerHTML = '';
+  const rows = [];
+  for (const e of arr) {
+    if (rangeSel.value==='today' && !isTodayISO(e.capture_at || e.captured_at || e.draw_id)) continue;
+    const p2 = e.pick2||'--', p3 = e.pick3||'--', p4 = e.pick4||'--', p5 = e.pick5||'--';
+    const st = e.status||'pending';
+    const tr = document.createElement('tr'); tr.className='tr';
+    const td0 = document.createElement('td'); td0.textContent = asLocalTime(e.captured_at||''); td0.className='mono muted';
+    const td1 = document.createElement('td'); td1.textContent = p2; td1.className='mono';
+    const td2 = document.createElement('td'); td2.textContent = p3; td2.className='mono';
+    const td3 = document.createElement('td'); td3.textContent = p4; td3.className='mono';
+    const td4 = document.createElement('td'); td4.textContent = p5; td4.className='mono';
+    const td5 = document.createElement('td'); td5.innerHTML = `<span class="chip ${st==='final'?'final':'pending'}">${st}</span>`;
+    for (const td of [td0,td1,td2,td3,td4,td5]) tr.appendChild(td);
+    tbody.appendChild(tr);
+    rows.push(tr);
+  }
+  if (!rows.length){
+    const tr = document.createElement('tr'); tr.className='tr';
+    const td = document.createElement('td'); td.colSpan=6; td.textContent='Sin datos para el rango seleccionado.'; td.className='muted';
+    tr.appendChild(td); tbody.appendChild(tr);
+  }
+}
+function renderLast(last){
+  document.getElementById('kv_draw').textContent = last.draw_id || '—';
+  document.getElementById('kv_cap').textContent  = last.captured_at || '—';
+  setStatusChip(last.status||'pending');
+
+  fmtBalls('balls_p2', last.pick2||'');
+  fmtBalls('balls_p3', last.pick3||'');
+  fmtBalls('balls_p4', last.pick4||'');
+  fmtBalls('balls_p5', last.pick5||'');
+}
+function chooseLast(arr){
+  if (!Array.isArray(arr) || !arr.length) return null;
+  // Preferir FINAL del draw_id más reciente
+  const byDraw = {};
+  for (const e of arr){
+    const k = e.draw_id || '';
+    if(!k) continue;
+    const cur = byDraw[k];
+    if(!cur) { byDraw[k]=e; continue; }
+    const curFinal = (cur.status==='final');
+    const eFinal   = (e.status==='final');
+    if ((!curFinal && eFinal) || (String(e.captured_at||'') > String(cur.captured_at||''))) byDraw[k]=e;
+  }
+  const sorted = Object.values(byDraw).sort((a,b)=> String(a.draw_id||'').localeCompare(String(b.draw_id||'')));
+  return sorted[sorted.length-1];
+}
+function validateEntry(e){
+  // No mostrar incompletos
+  const ok = validLength(e.pick2,2) && validLength(e.pick3,3) && validLength(e.pick4,4) && validLength(e.pick5,5);
+  return ok && e.status==='final';
+}
+function sanitizeArray(arr){
+  try{
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x=>x && typeof x==='object');
+  }catch(e){ return [] }
+}
+function renderLog(text){
+  if(!text){ logwrap.innerHTML = '<div class="logline muted">Sin log disponible.</div>'; return; }
+  const lines = text.split(/\r?\n/).filter(Boolean).slice(-800); // últimos 800
+  const frag = document.createDocumentFragment();
+  for (const ln of lines){
+    const div = document.createElement('div');
+    div.className='logline';
+    // Colorear por patrones
+    const cls = /ERROR|exit=1|WATCHDOG|PermissionError/.test(ln) ? 'err' :
+                /WARNING|pending/.test(ln) ? 'warn' : 'ok';
+    const m = ln.match(/^\[(.*?)\]\s*(.*)$/);
+    if (m){
+      div.innerHTML = `<span class="ts">[${m[1]}]</span> <span class="${cls}">${m[2]}</span>`;
+    }else{
+      div.textContent = ln;
+    }
+    frag.appendChild(div);
+  }
+  logwrap.innerHTML='';
+  logwrap.appendChild(frag);
+}
+
+async function refresh(){
+  try{
+    const arr = sanitizeArray(await fetchJSON());
+    const last = chooseLast(arr);
+    if (last) renderLast(last);
+    // Historial del día o todo
+    const dataset = rangeSel.value==='today' ? arr.filter(e=>isTodayISO(e.captured_at||'')) : arr;
+    renderHistory(dataset);
+  }catch(e){ /* ignore */ }
+
+  const log = await fetchLog();
+  renderLog(log);
+}
+let timer = null;
+function startAuto(){
+  if (timer) clearInterval(timer);
+  timer = setInterval(()=>{ if (autoref.checked) refresh(); }, 2000);
+}
+document.getElementById('reloadBtn').addEventListener('click', refresh);
+document.getElementById('scrollEndBtn').addEventListener('click', ()=>{
+  logwrap.scrollTop = logwrap.scrollHeight;
+});
+rangeSel.addEventListener('change', refresh);
+autoref.addEventListener('change', ()=>{ if (autoref.checked) refresh(); });
+refresh(); startAuto();
+</script>
+</body>
+</html>
